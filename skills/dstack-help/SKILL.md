@@ -69,7 +69,7 @@ Bundled so the workflow is complete: `/deslop`, `/control-ui`, `/comment-sicko`.
 
 Close calls: `/how` vs `/why` vs `/teach`; `/sharpen` vs `/reframe`; `/arena` vs `/swarm`; `/recall` vs `/ketchup` vs `/ketchup-video` (session pickup resumes one chat or branch).
 
-`/statechart` TLA+ runs need Java 11 or later. The first TLA+ run can install TLC and Java with mise, or set `TLA2TOOLS` to a `tla2tools.jar`. Lean 4 runs need Lean `v4.34.1` on `PATH`, `LEAN_SYSROOT`, or a pinned mise `http:lean` install.
+`/statechart` needs Java 11 or later. The first run can install TLC and Java with mise, or set `TLA2TOOLS` to a `tla2tools.jar`.
 
 ### Playbooks
 

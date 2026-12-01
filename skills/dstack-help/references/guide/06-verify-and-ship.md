@@ -109,7 +109,7 @@ A counterexample in model terms convinces you. The person who owns the behavior 
 
 When the user asks for an image, or a chart is too large to read as text, the skill renders with Pele.
 
-A generated formal verification skill that uses TLA+ tells the next agent to read every result with `/statechart`. The first TLA+ run can install TLC and Java with mise (about 305 MB, needs the network), or set `TLA2TOOLS` to a `tla2tools.jar` and Java 11 or later. Lean 4 runs need Lean `v4.34.1` on `PATH`, `LEAN_SYSROOT`, or a pinned mise `http:lean` install.
+A generated formal verification skill that uses TLA+ tells the next agent to read every result with `/statechart`. The first run can install TLC and Java with mise (about 305 MB, needs the network), or set `TLA2TOOLS` to a `tla2tools.jar` and Java 11 or later.
 
 ## Open the PR
 

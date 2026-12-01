@@ -49,6 +49,13 @@ These pstack items stay out of dstack. Reasons are one line each.
 - Origin, watch-pr, and Bugbot text in Opening-a-PR / Babysit. dstack keeps gh/glab forge-neutral overlays and explicit-only Opening a PR.
 - Cursor skill-install paths in reflect (`.cursor/skills/`, `plugins/cache/`). dstack keeps `~/.agents/skills/`.
 - Help-catalog mentions of `/reframe` in `dstack-help/references/prompting.md`, `dstack-help/references/recipes.md`, and `dstack-help/references/guide/10-recipes-and-pitfalls.md`. Upstream did not change those pages in 0.15.43–0.15.50; add them in a follow-up, not this sync PR.
+- Help-page Lean 4 toolchain sentences in `skills/dstack-help/SKILL.md` and `skills/dstack-help/references/guide/06-verify-and-ship.md` (`v4.34.1` / PATH / `LEAN_SYSROOT` / mise). Upstream did not change those lines in 0.15.48–0.15.50; add them in a follow-up, not this sync PR.
+
+## Decided
+
+Owner-agreed hand copies. Stop-and-ask still forbids auto-copy of a new upstream file.
+
+- 88 Lean 4 files under `skills/statechart/scripts/` (`scripts/lean/`, Lean tests, and `scripts/test/lean-corpus/`) from 0.15.50 (#1366). Owner agreed on #14 to absorb `/statechart` Lean 4 proof compilation; these files are that absorb, not a new skill. Copied by hand; they match rewritten upstream.
 
 ## Kept dstack wording
 
@@ -57,7 +64,8 @@ These hand edits stay on every absorb. Reasons are one line each.
 - `blast-radius` and `why` say "pull request or merge request" where pstack says "PR", because dstack supports GitHub and GitLab.
 - `recall` step 4 says "Don't use a restricted read-only mode; where a host strips MCP access in that mode it disables MCP-backed investigators" where pstack says "in agent mode because readonly strips MCP access", because agent mode is Cursor-only.
 - `dstack-mode/worker.md` adds one line after the stop rule: "Also stop for any external write the operator has not authorized: a push, a PR or MR, a ticket update, or a comment." dstack's Autonomy section requires explicit authorization for external writes, and pstack's stop rule does not cover them.
-- `statechart` keeps the `TLA2TOOLS` / `JAVA` fallback and the `scripts/` layout sentence (now including `scripts/lean/`) where pstack only says the first TLA+ run installs TLC with mise, because dstack documents the portable fallback. Lean 4 files added in 0.15.50 are part of this kept skill, not a new import.
+- `statechart` keeps the `TLA2TOOLS` / `JAVA` fallback and the `scripts/` layout sentence (now including `scripts/lean/`) where pstack only says the first TLA+ run installs TLC with mise, because dstack documents the portable fallback.
+- `skills/statechart/scripts/package.json` uses `"name": "@dstack/statechart"` where pstack uses `@cursor-skill/statechart`, because dstack's package name is dstack. Pre-existing since 0.15.36; this absorb does not change it.
 
 ## Guide pages
 
