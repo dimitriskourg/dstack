@@ -27,8 +27,6 @@ If zero prose survives Step 2, or if you are reviewing a single short file whose
 
 ## 3. Run a blinded ablation eval on surviving prose
 
-Follow the Eval playbook of the **dstack-mode** skill for blinding and grading hygiene whenever surviving prose remains to justify.
-
 1. Pick 1 or 2 representative real tasks from the repository, each with an objective rubric and automated stress or probe tests.
 2. Pre-register the prune rule before running any arm. For example, drop the larger text set unless its median beats the smaller set by at least 2 points with no probe regressions.
 3. Run 3 fresh isolated replicates per condition on clean commits that differ only in the text under test:
