@@ -58,6 +58,7 @@ The skills below remain supported. The everyday keep-set is closed.
 
 - `deslop`
 - `no-comments`
+- `no-prose`
 - `comment-sicko`
 - `unslop`
 - `technical-writing`

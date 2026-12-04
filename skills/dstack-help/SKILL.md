@@ -14,7 +14,7 @@ Give the user the file's public copy: `https://github.com/dimitriskourg/dstack/b
 
 ## Locked keep-set
 
-58 skills, 24 principles, ten playbooks. What is out of this pack lives in [Supported scope](references/guide/06-supported-scope.md), not here.
+59 skills, 24 principles, ten playbooks. What is out of this pack lives in [Supported scope](references/guide/06-supported-scope.md), not here.
 
 ### Setup and routing
 
@@ -64,10 +64,11 @@ Name a skill directly when the user wants more or less than the playbook. Read i
 | Show a TLA+ model or a Lean 4 proof as Mermaid charts, with the shortest path to each rule break or unproven gap | [`/statechart`](../statechart/SKILL.md) |
 | Turn a finished task into skill edits | [`/reflect`](../reflect/SKILL.md) |
 | Stop agents repeating the same mistakes | [`/correct`](../correct/SKILL.md) |
+| Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`/no-prose`](../no-prose/SKILL.md) |
 
 Bundled so the workflow is complete: `/deslop`, `/control-ui`, `/comment-sicko`.
 
-Close calls: `/how` vs `/why` vs `/teach`; `/sharpen` vs `/reframe`; `/arena` vs `/swarm`; `/recall` vs `/ketchup` vs `/ketchup-video` (session pickup resumes one chat or branch).
+Close calls: `/how` vs `/why` vs `/teach`; `/sharpen` vs `/reframe`; `/arena` vs `/swarm`; `/recall` vs `/ketchup` vs `/ketchup-video` (session pickup resumes one chat or branch). `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 
 `/statechart` needs Java 11 or later. The first run can install TLC and Java with mise, or set `TLA2TOOLS` to a `tla2tools.jar`.
 
@@ -97,7 +98,7 @@ Playbooks are step lists inside `/dstack-mode`, not slash commands. The Playbook
 | Parallel agents overwrote each other | Repository writers serialize. Give parallel workers read-only slices or output outside the repository. |
 | Success claimed from a green build | Ask for the real command, flow, stored value, or profile. |
 
-[Guide page 10](references/guide/10-recipes-and-pitfalls.md) has more pitfalls. [Guide page 9](references/guide/09-make-it-yours.md) covers `/reflect`, authoring a skill, and `/correct`.
+[Guide page 10](references/guide/10-recipes-and-pitfalls.md) has more pitfalls. [Guide page 9](references/guide/09-make-it-yours.md) covers `/reflect`, `/no-prose`, authoring a skill, and `/correct`.
 
 ## Reply
 

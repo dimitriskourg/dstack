@@ -1,6 +1,6 @@
 # pstack sync
 
-Pinned: pstack 0.15.50, commit `eb55343ae3a4756eb49fee9367d1e870992414b4`.
+Pinned: pstack 0.15.51, commit `aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb`.
 
 Upstream: repository `cursor/plugins`, subpath `pstack/` (<https://github.com/cursor/plugins/tree/main/pstack>). Never edit pstack. `scripts/pstack_sync.py` shallow-fetches the pinned and target commits itself and reads the pin and the lists below.
 
@@ -48,14 +48,17 @@ These pstack items stay out of dstack. Reasons are one line each.
 - Gemini 4 Neon panel pins from 0.15.44–0.15.45 (`gemini-4-neon-xhigh` in arena runners, cross-judge pool, interrogate reviewers, and setup-pstack defaults). dstack keeps four profiles from `~/.dstack/config.json` via `dstack-config`.
 - Origin, watch-pr, and Bugbot text in Opening-a-PR / Babysit. dstack keeps gh/glab forge-neutral overlays and explicit-only Opening a PR.
 - Cursor skill-install paths in reflect (`.cursor/skills/`, `plugins/cache/`). dstack keeps `~/.agents/skills/`.
-- Help-catalog mentions of `/reframe` in `dstack-help/references/prompting.md`, `dstack-help/references/recipes.md`, and `dstack-help/references/guide/10-recipes-and-pitfalls.md`. Upstream did not change those pages in 0.15.43–0.15.50; add them in a follow-up, not this sync PR.
-- Help-page Lean 4 toolchain sentences in `skills/dstack-help/SKILL.md` and `skills/dstack-help/references/guide/06-verify-and-ship.md` (`v4.34.1` / PATH / `LEAN_SYSROOT` / mise). Upstream did not change those lines in 0.15.48–0.15.50; add them in a follow-up, not this sync PR.
+- Help-catalog mentions of `/reframe` in `dstack-help/references/prompting.md` and `dstack-help/references/guide/10-recipes-and-pitfalls.md`. Upstream did not change those pages in 0.15.43–0.15.51; the 0.15.51 `/reframe` recipe landed in `recipes.md` only.
+- Help-page Lean 4 toolchain sentences in `skills/dstack-help/SKILL.md` and `skills/dstack-help/references/guide/06-verify-and-ship.md` (`v4.34.1` / PATH / `LEAN_SYSROOT` / mise). Upstream did not change those lines in 0.15.48–0.15.51; add them in a follow-up, not this sync PR.
+- Eval playbook controls from 0.15.51 (`skills/poteto-mode/playbooks/eval.md`): preregister, skip full evals for mechanical fixes, pairwise order-swap, verbosity bias, `k >= 2` trials, deterministic-first grading. dstack excludes eval.
 
 ## Decided
 
 Owner-agreed hand copies. Stop-and-ask still forbids auto-copy of a new upstream file.
 
 - 88 Lean 4 files under `skills/statechart/scripts/` (`scripts/lean/`, Lean tests, and `scripts/test/lean-corpus/`) from 0.15.50 (#1366). Owner agreed on #14 to absorb `/statechart` Lean 4 proof compilation; these files are that absorb, not a new skill. Copied by hand; they match rewritten upstream.
+- `/no-prose` from 0.15.51 (#1422). Owner agreed on #14 to import it. Copied by hand from rewritten upstream; not auto-copied.
+- `/reframe` recipe line in `skills/dstack-help/references/recipes.md` from 0.15.51 (#1422). Owner agreed on #14; three-way merge applied that line (and the `/no-prose` recipe that the same kept catalog file gained). `prompting.md` and guide 10 were unchanged upstream.
 
 ## Kept dstack wording
 
@@ -66,6 +69,7 @@ These hand edits stay on every absorb. Reasons are one line each.
 - `dstack-mode/worker.md` adds one line after the stop rule: "Also stop for any external write the operator has not authorized: a push, a PR or MR, a ticket update, or a comment." dstack's Autonomy section requires explicit authorization for external writes, and pstack's stop rule does not cover them.
 - `statechart` keeps the `TLA2TOOLS` / `JAVA` fallback and the `scripts/` layout sentence (now including `scripts/lean/`) where pstack only says the first TLA+ run installs TLC with mise, because dstack documents the portable fallback.
 - `skills/statechart/scripts/package.json` uses `"name": "@dstack/statechart"` where pstack uses `@cursor-skill/statechart`, because dstack's package name is dstack. Pre-existing since 0.15.36; this absorb does not change it.
+- `skills/no-prose/SKILL.md` omits the `playbooks/eval.md` link because dstack excludes eval; the inline 3-arm ablation steps stay. It also says `Apply **principle-encode-lessons-in-structure**` without "skill", because that principle is model-disabled and cannot be a Skill-tool callee. Inventory names host rules and skills directories instead of `.cursor/rules/**` and `.cursor/skills/**`.
 
 ## Guide pages
 
