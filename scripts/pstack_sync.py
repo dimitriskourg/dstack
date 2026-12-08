@@ -328,6 +328,14 @@ def matches_rewritten_upstream(local_text: str, upstream_raw: str, callable_skil
     return ours == theirs
 
 
+HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@", re.M)
+
+
+def overlay_body(diff: str) -> str:
+    """Drop hunk line numbers so an overlay that only moves still matches."""
+    return HUNK_HEADER.sub("@@", diff)
+
+
 def unified_body(theirs: str, ours: str) -> str:
     diff = list(difflib.unified_diff(theirs.splitlines(), ours.splitlines(), lineterm="", n=1))
     return "\n".join(diff[2:])
@@ -890,15 +898,16 @@ def drift(
             report.diffs[local_rel] = body
             report.unexplained.append((local_rel, "differs from upstream and is not listed in PSTACK_SYNC.md"))
             continue
-        report.current[local_rel] = body
-        if approved.get(local_rel) == body:
+        overlay = overlay_body(body)
+        report.current[local_rel] = overlay
+        if approved.get(local_rel) == overlay:
             report.listed.append((local_rel, "listed; matches the approved overlay"))
         elif local_rel not in approved:
             report.diffs[local_rel] = body
             report.unexplained.append((
                 local_rel, "listed but has no approved overlay; review this diff, then run --accept-drift"))
         else:
-            report.diffs[local_rel] = unified_body(approved[local_rel] + "\n", body + "\n")
+            report.diffs[local_rel] = unified_body(approved[local_rel] + "\n", overlay + "\n")
             report.unexplained.append((
                 local_rel, "differs from its approved overlay (diff of the overlay below); "
                 "review, then run --accept-drift"))

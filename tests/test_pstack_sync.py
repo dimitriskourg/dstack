@@ -454,6 +454,29 @@ class PstackSyncTests(unittest.TestCase):
         self.assertIn("++Line 7, unreviewed.", report.diffs["skills/how/SKILL.md"])
         self.assertEqual(1, self.main("--drift"))
 
+    def move_pin_with_a_line_above_the_overlay(self):
+        target = self.upstream_change({"pstack/skills/how/SKILL.md": HOW.replace("Line 1.", "Line 0.\nLine 1.")})
+        self.write("skills/how/SKILL.md", self.read("skills/how/SKILL.md").replace("Line 1.", "Line 0.\nLine 1."))
+        self.write("PSTACK_SYNC.md", self.read("PSTACK_SYNC.md").replace(self.pinned, target))
+
+    def test_overlay_that_only_moves_still_matches(self):
+        self.list_how()
+        self.main("--accept-drift")
+        self.assertNotRegex(self.read(SYNC.OVERLAY_FILE), r"@@ -\d")
+        self.move_pin_with_a_line_above_the_overlay()
+        report = self.run_drift()
+        self.assertEqual([], report.unexplained, report.render())
+        self.assertEqual(0, self.main("--drift"))
+
+    def test_moved_overlay_still_fails_when_its_edit_changes(self):
+        self.list_how()
+        self.main("--accept-drift")
+        self.move_pin_with_a_line_above_the_overlay()
+        self.write("skills/how/SKILL.md", self.read("skills/how/SKILL.md").replace("edited by dstack", "edited again"))
+        report = self.run_drift()
+        self.assertIn("differs from its approved overlay", self.unexplained(report)["skills/how/SKILL.md"])
+        self.assertIn("++Line 2, edited again.", report.diffs["skills/how/SKILL.md"])
+
     def test_overlay_is_stale_when_the_file_matches_upstream_again(self):
         self.list_how()
         self.main("--accept-drift")
