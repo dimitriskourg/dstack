@@ -394,6 +394,22 @@ class PstackSyncTests(unittest.TestCase):
         self.assertIn("Line nine.", self.read("skills/dstack-help/references/guide/01-setup.md"))
         self.assertEqual(target, self.pin())
 
+    def test_script_change_merges_without_name_rewrites(self):
+        changed = SCRIPT_TEXT.replace("x = 1", "x = 3")
+        target = self.upstream_change({"pstack/skills/how/scripts/run.ts": changed})
+        report = self.run_sync(target)
+        self.assertEqual([], report.decisions)
+        self.assertEqual(changed, self.read("skills/how/scripts/run.ts"))
+        self.assertIn("/plugins/pstack/", self.read("skills/how/scripts/run.ts"))
+        self.assertEqual(target, self.pin())
+
+    def test_script_name_only_change_is_not_skipped_as_mechanical(self):
+        changed = SCRIPT_TEXT.replace("/plugins/pstack/", "/plugins/dstack/")
+        target = self.upstream_change({"pstack/skills/how/scripts/run.ts": changed})
+        report = self.run_sync(target)
+        self.assertEqual(changed, self.read("skills/how/scripts/run.ts"))
+        self.assertIn("skills/how/scripts/run.ts", [path for path, _ in report.applied])
+
     def test_new_guide_page_is_not_copied(self):
         target = self.upstream_change({"pstack/docs/guide/11-new.md": "# New\n"})
         report = self.run_sync(target)

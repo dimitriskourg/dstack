@@ -139,7 +139,7 @@ Provider-neutral Skill-tool phrase, install path, and forge wording:
 
 ## Mechanical rewrites
 
-The script applies these on every absorb, to the pinned and target pstack text alike:
+The script applies these on every absorb, to the pinned and target pstack text alike, in Markdown files only. Scripts, fixtures, and other non-Markdown files merge byte for byte with upstream, because their text (for example, recorded upstream paths in test output) must not be renamed:
 
 1. Paths: `poteto-mode`, `setup-pstack`, and `poteto-help` become `dstack-mode`, `setup-dstack`, and `dstack-help`.
 2. Names: those three, then `poteto` and `pstack` in any case, become `dstack`.
