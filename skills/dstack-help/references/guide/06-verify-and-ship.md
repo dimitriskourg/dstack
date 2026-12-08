@@ -105,7 +105,7 @@ A counterexample in model terms convinces you. The person who owns the behavior 
 /statechart what the user sees when they edit a note offline
 ```
 
-[`/statechart`](../../../statechart/SKILL.md) checks a TLA+ model and draws a Mermaid statechart of how a system moves between states, so the picture and the checked model can't drift apart. It covers a product flow, a protocol, or a service. The reader's rules ("you never see Synced while you're offline") become invariants. The report gives the shortest path to each state that breaks a rule. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug.
+[`/statechart`](../../../statechart/SKILL.md) checks a TLA+ model and draws a Mermaid statechart of how a system moves between states, so the picture and the checked model can't drift apart. It covers a product flow, a protocol, or a service. The reader's rules ("you never see Synced while you're offline") become invariants. The report gives the shortest path to each state that breaks a rule. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug. It also compiles a Lean 4 proof into a lemma dependency flowchart and proof tree, flagging unproven gaps, failing steps, native code, and custom axioms.
 
 When the user asks for an image, or a chart is too large to read as text, the skill renders with Pele.
 
