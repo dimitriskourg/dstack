@@ -319,12 +319,23 @@ def upstream_rel_from_local(local_rel: str) -> Optional[str]:
     return None
 
 
-def comparable_text(local_text: str, upstream_raw: str, callable_skills: Set[str]) -> Tuple[str, str]:
+def is_prose(path: str) -> bool:
+    """Only Markdown takes the mechanical rewrites; scripts and fixtures stay byte-identical to upstream."""
+    return path.endswith(".md")
+
+
+def rewrite_kept(path: str, text: str, callable_skills: Set[str]) -> str:
+    return rewrite(text, callable_skills) if is_prose(path) else text
+
+
+def comparable_text(path: str, local_text: str, upstream_raw: str, callable_skills: Set[str]) -> Tuple[str, str]:
+    if not is_prose(path):
+        return local_text, upstream_raw
     return strip_cursor_frontmatter(local_text), rewrite(upstream_raw, callable_skills)
 
 
-def matches_rewritten_upstream(local_text: str, upstream_raw: str, callable_skills: Set[str]) -> bool:
-    ours, theirs = comparable_text(local_text, upstream_raw, callable_skills)
+def matches_rewritten_upstream(path: str, local_text: str, upstream_raw: str, callable_skills: Set[str]) -> bool:
+    ours, theirs = comparable_text(path, local_text, upstream_raw, callable_skills)
     return ours == theirs
 
 
@@ -554,7 +565,7 @@ def file_matches_target(
     raw = upstream.show(target, up_rel)
     if raw is None:
         return False
-    return matches_rewritten_upstream(local.read_text(encoding="utf-8"), raw, kept_skills)
+    return matches_rewritten_upstream(local_rel, local.read_text(encoding="utf-8"), raw, kept_skills)
 
 
 def pending_unsettled(
@@ -597,8 +608,8 @@ def merge_kept(
     if base_raw is None or theirs_raw is None:
         report.decisions.append((report_path, "could not read upstream file"))
         return
-    base = rewrite(base_raw, kept_skills)
-    theirs = rewrite(theirs_raw, kept_skills)
+    base = rewrite_kept(path, base_raw, kept_skills)
+    theirs = rewrite_kept(path, theirs_raw, kept_skills)
     if base == theirs:
         report.skipped.append((report_path, "only mechanically rewritten text changed"))
         return
@@ -609,7 +620,7 @@ def merge_kept(
     else:
         report.decisions.append((report_path, "dstack has no copy of this upstream file"))
         return
-    ours_body, ours_frontmatter = take_cursor_frontmatter(ours)
+    ours_body, ours_frontmatter = take_cursor_frontmatter(ours) if is_prose(path) else (ours, [])
     merged, conflict = merge(ours_body, base, theirs)
     merged = restore_frontmatter(merged, ours_frontmatter)
     if not conflict and merged == ours:
@@ -884,10 +895,7 @@ def drift(
             continue
         report.compared += 1
         compared.add(local_rel)
-        if path.suffix == ".md":
-            ours, theirs = comparable_text(local_text, raw, kept_skills)
-        else:
-            ours, theirs = local_text, raw
+        ours, theirs = comparable_text(local_rel, local_text, raw, kept_skills)
         if ours == theirs:
             if local_rel in approved:
                 report.unexplained.append((
