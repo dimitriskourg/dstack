@@ -65,7 +65,9 @@ These hand edits stay on every absorb. Reasons are one line each.
 
 ## Allowed drift
 
-Kept files that may differ from rewritten upstream at the pin. `--drift` and `--decided` treat backtick paths here, and in Not imported / Kept dstack wording / Owned by dstack, as listed. Any other kept skill, principle, playbook, or guide-page difference fails.
+Kept files that may differ from rewritten upstream at the pin. `--drift` and `--decided` treat backtick paths here, and in Not imported / Kept dstack wording / Owned by dstack, as listed. Any other kept skill, principle, playbook, guide-page, or script difference fails. `--drift` compares Markdown to rewritten upstream and every other kept file (scripts, fixtures, `package.json`) to raw upstream, byte for byte.
+
+A listing says why a file may differ; `pstack-overlays.diff` pins how. It holds each listed file's approved diff from upstream at the pin. `--drift` fails when a listed file's diff no longer matches its entry, when a listed file has no entry, or when an entry is stale. `--accept-drift` rewrites the file from the listed files' current diffs; it never approves an unlisted difference. Never edit `pstack-overlays.diff` by hand.
 
 dstack-help (keep-set cheat sheet, excluded playbooks, bundled guide):
 
@@ -141,13 +143,16 @@ python3 scripts/pstack_sync.py --drift             # kept files vs rewritten ups
 python3 scripts/pstack_sync.py --dry-run           # report only; target defaults to origin main
 python3 scripts/pstack_sync.py <commit>            # write clean changes; moves the pin on exit 0
 python3 scripts/pstack_sync.py <commit> --decided  # after hand fixes; moves the pin only if settled
+python3 scripts/pstack_sync.py --accept-drift      # after review; pins the listed files' diffs in pstack-overlays.diff
 ```
 
 A write run takes only a full commit: the Target the dry run printed. A dry run also takes a branch or tag. `--pstack-dir <folder>` reads a local pstack folder instead of fetching, for offline use only.
 
 `--decided` does not move the pin unless every pending file either matches rewritten upstream at the target commit or is listed under Not imported / Kept dstack wording / Allowed drift.
 
-Exit 0: run the `AGENTS.md` gates and commit. Exit 1: the report shows, for each needs-decision item, pstack's change and the dstack lines it clashes with, or `--drift` names an unlisted difference, or `--decided` refused the pin. Hand needs-decision items to an agent to propose a fix per item, get the owner's approval, apply the approved fixes, list each skip or kept-dstack choice here, then rerun with the same commit and `--decided`.
+After the pin moves, run `--drift`. Each listed file whose overlay changed shows the diff of its approved overlay. Review each one, then run `--accept-drift` and commit `pstack-overlays.diff` with the sync, so the PR shows every changed dstack overlay.
+
+Exit 0: run the `AGENTS.md` gates and commit. Exit 1: the report shows, for each needs-decision item, pstack's change and the dstack lines it clashes with, or `--drift` names an unlisted difference or a changed overlay, or `--decided` refused the pin. Hand needs-decision items to an agent to propose a fix per item, get the owner's approval, apply the approved fixes, list each skip or kept-dstack choice here, then rerun with the same commit and `--decided`.
 
 Before marking a sync PR ready, a separate reviewer (a strong model, not the absorb agent) reviews it using the pasted drift output. Open sync PRs as draft until that review lands. The owner decides ready and merge.
 
