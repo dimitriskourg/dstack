@@ -108,7 +108,7 @@
 +## Locked keep-set
  
 -Infer the need from the message and the conversation. A named situation, such as "which skill reviews a PR?", goes straight to its section. If the need is still unclear, ask one multiple-choice question with these options, then answer only the section they pick:
-+58 skills, 24 principles, ten playbooks. What is out of this pack lives in [Supported scope](references/guide/06-supported-scope.md), not here.
++59 skills, 24 principles, ten playbooks. What is out of this pack lives in [Supported scope](references/guide/06-supported-scope.md), not here.
  
 -- Get set up
 -- Start a task with `/dstack-mode`
@@ -218,7 +218,13 @@
 -| Bring a verification skill and its feature map back in line with the app | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
 -| Formally verify a race, invariant, or other property that tests rarely reach | [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
 -| Bring a formal verification back in line after the code it covers changed, and learn whether a failure is drift or a bug | [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) |
--| Show a PM or designer what the user sees as a chart checked by a TLA+ model, with the shortest path to each state that breaks a rule | [`/statechart`](../statechart/SKILL.md) |
++| Write docs, an RFC, a README, a PR, or a commit | [`/technical-writing`](../technical-writing/SKILL.md) |
++| Hear the last reply in plain words | [`/bro`](../bro/SKILL.md) |
++| Give agents a scripted way to drive the app | [`/create-verification-skill`](../create-verification-skill/SKILL.md) |
++| Bring a verification skill back in line | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
++| Formally verify a race or invariant | [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
++| Bring a formal verification back in line | [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) |
+ | Show a TLA+ model or a Lean 4 proof as Mermaid charts, with the shortest path to each rule break or unproven gap | [`/statechart`](../statechart/SKILL.md) |
 -| Vet a performance number before reporting or acting on it | [`/benchmark-checklist`](../benchmark-checklist/SKILL.md) |
 -| Run a large or cross-cutting change, or one to review after stepping away | [`/figure-it-out`](../figure-it-out/SKILL.md) |
 -| Keep a decision log during a run, and review it afterward | [`/show-me-your-work`](../show-me-your-work/SKILL.md) |
@@ -226,29 +232,24 @@
 -| Turn their own working habits into a personal mode skill | [`/automate-me`](../automate-me/SKILL.md) |
 -| Turn what a finished task taught into skill edits | [`/reflect`](../reflect/SKILL.md) |
 -| Stop agents from repeating the same mistakes in this repo | [`/correct`](../correct/SKILL.md) |
--| Build a page whose buttons wake a Grok Bot over a webhook | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
--| Find their way around dstack | `/dstack-help` |
-+| Write docs, an RFC, a README, a PR, or a commit | [`/technical-writing`](../technical-writing/SKILL.md) |
-+| Hear the last reply in plain words | [`/bro`](../bro/SKILL.md) |
-+| Give agents a scripted way to drive the app | [`/create-verification-skill`](../create-verification-skill/SKILL.md) |
-+| Bring a verification skill back in line | [`/maintain-verification-skill`](../maintain-verification-skill/SKILL.md) |
-+| Formally verify a race or invariant | [`/create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) |
-+| Bring a formal verification back in line | [`/maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) |
-+| Draw how a system moves between states as a chart checked by a TLA+ model | [`/statechart`](../statechart/SKILL.md) |
 +| Turn a finished task into skill edits | [`/reflect`](../reflect/SKILL.md) |
 +| Stop agents repeating the same mistakes | [`/correct`](../correct/SKILL.md) |
+ | Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`/no-prose`](../no-prose/SKILL.md) |
+-| Build a page whose buttons wake a Grok Bot over a webhook | [`/make-bot-ui`](../make-bot-ui/SKILL.md) |
+-| Find their way around dstack | `/dstack-help` |
  
 -If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
 +Bundled so the workflow is complete: `/deslop`, `/control-ui`, `/comment-sicko`.
  
 -Close calls:
-+Close calls: `/how` vs `/why` vs `/teach`; `/sharpen` vs `/reframe`; `/arena` vs `/swarm`; `/recall` vs `/ketchup` vs `/ketchup-video` (session pickup resumes one chat or branch).
++Close calls: `/how` vs `/why` vs `/teach`; `/sharpen` vs `/reframe`; `/arena` vs `/swarm`; `/recall` vs `/ketchup` vs `/ketchup-video` (session pickup resumes one chat or branch). `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
  
 -- `/how` explains what the code does. `/why` explains the reasons. `/teach` runs one or both and explains the result plainly.
 -- `/arena` gives every worker the same brief and merges the best parts. `/swarm` splits work into slices or a race and returns one report.
 -- `/interrogate` reviews the diff. `/blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
 -- `/recall` rebuilds context across recent chats. `/ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
 -- `/figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
+-- `/correct` starts from recurring agent mistakes and encodes fixes. `/no-prose` audits existing docs, rules, and skills top-down and deletes prose that fails blinded ablation.
 +`/statechart` needs Java 11 or later. The first run can install TLC and Java with mise, or set `TLA2TOOLS` to a `tla2tools.jar`.
  
 -Not in dstack:
@@ -313,7 +314,7 @@
 -- Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 -
 -[Guide page 9](../../docs/guide/09-make-it-yours.md) covers each of these.
-+[Guide page 10](references/guide/10-recipes-and-pitfalls.md) has more pitfalls. [Guide page 9](references/guide/09-make-it-yours.md) covers `/reflect`, authoring a skill, and `/correct`.
++[Guide page 10](references/guide/10-recipes-and-pitfalls.md) has more pitfalls. [Guide page 9](references/guide/09-make-it-yours.md) covers `/reflect`, `/no-prose`, authoring a skill, and `/correct`.
  
 --- upstream/skills/dstack-help/references/guide/01-setup.md
 +++ dstack/skills/dstack-help/references/guide/01-setup.md
@@ -552,8 +553,8 @@
  
 @@
  
--[`/statechart`](../../skills/statechart/SKILL.md) draws a Mermaid statechart of what the user sees, generated from a TLA+ model, so the picture and the checked model can't drift apart. The reader's rules ("you never see Synced while you're offline") become invariants. The chart marks each state that breaks a rule, and the report gives the shortest path to it in the reader's words. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug.
-+[`/statechart`](../../../statechart/SKILL.md) checks a TLA+ model and draws a Mermaid statechart of how a system moves between states, so the picture and the checked model can't drift apart. It covers a product flow, a protocol, or a service. The reader's rules ("you never see Synced while you're offline") become invariants. The report gives the shortest path to each state that breaks a rule. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug.
+-[`/statechart`](../../skills/statechart/SKILL.md) draws a Mermaid statechart of what the user sees, generated from a TLA+ model, so the picture and the checked model can't drift apart. The reader's rules ("you never see Synced while you're offline") become invariants. The chart marks each state that breaks a rule, and the report gives the shortest path to it in the reader's words. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug. It also compiles a Lean 4 proof into a lemma dependency flowchart and proof tree, flagging unproven gaps, failing steps, native code, and custom axioms.
++[`/statechart`](../../../statechart/SKILL.md) checks a TLA+ model and draws a Mermaid statechart of how a system moves between states, so the picture and the checked model can't drift apart. It covers a product flow, a protocol, or a service. The reader's rules ("you never see Synced while you're offline") become invariants. The report gives the shortest path to each state that breaks a rule. Before the hand-off, the agent reproduces each bug path in the real code, so a modeling error doesn't reach the reader as a bug. It also compiles a Lean 4 proof into a lemma dependency flowchart and proof tree, flagging unproven gaps, failing steps, native code, and custom axioms.
 +
 +When the user asks for an image, or a chart is too large to read as text, the skill renders with Pele.
 +
@@ -664,8 +665,8 @@
 +++ dstack/skills/dstack-help/references/guide/09-make-it-yours.md
 @@
  
--dstack-mode is one person's style. The playbooks, routing, and model roles underneath it work just as well with yours. This page covers generating a personal mode, capturing lessons from a session, fixing the repo so agents stop repeating mistakes, authoring a focused skill, and testing a skill change before you trust it.
-+dstack-mode is one person's style. The playbooks, routing, and model roles underneath it work just as well with yours. This page covers capturing lessons from a session, fixing the repo so agents stop repeating mistakes, and authoring a focused skill.
+-dstack-mode is one person's style. The playbooks, routing, and model roles underneath it work just as well with yours. This page covers generating a personal mode, capturing lessons from a session, fixing the repo so agents stop repeating mistakes, pruning agent-facing prose, authoring a focused skill, and testing a skill change before you trust it.
++dstack-mode is one person's style. The playbooks, routing, and model roles underneath it work just as well with yours. This page covers capturing lessons from a session, fixing the repo so agents stop repeating mistakes, pruning agent-facing prose, and authoring a focused skill.
  
  Start smaller than you think. You don't need many skills on day one, or even this whole plugin. Prompt plainly, watch where agents fail, and add a skill or a check when the same failure shows up twice.
 -
@@ -699,6 +700,11 @@
  
 -Run it with no argument and it finds the classes from history on its own. `/reflect` and `/correct` split the work. `/reflect` improves skills from one session. `/correct` changes the repo so a mistake class can't come back. Pair it with `/architect` when the fix is a new boundary. [Run many projects in parallel](./07-overnight.md#run-many-projects-in-parallel) has a prompt that does both across a whole repo.
 +Run it with no argument and it finds the classes from history on its own. `/reflect` and `/correct` split the work. `/reflect` improves skills from one session. `/correct` changes the repo so a mistake class can't come back. Pair it with `/architect` when the fix is a new boundary.
+ 
+@@
+ 
+-[`/no-prose`](../../skills/no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation following the [Eval playbook](../../skills/dstack-mode/playbooks/eval.md) and deletes any text that misses the pre-registered prune bar.
++[`/no-prose`](../../../no-prose/SKILL.md) audits unstructured agent-facing markdown in scope (`AGENTS.md`, `CLAUDE.md`, host rules and skills directories, and architecture docs), encodes mechanically enforceable claims as code, types, lints, or tests, and deletes claims that code or existing checks already enforce. If prose survives, it runs a 3-arm blinded ablation and deletes any text that misses the pre-registered prune bar.
  
 @@
  
@@ -1238,6 +1244,23 @@
 +2. Inspect its report and diff. Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags that treat kept intentional code as guilty. Reshape flags on our-code surprises stay actionable. Do not restore those comments. A keep survives only with proof it is about something we cannot change. Audit missed scoped lint and TypeScript suppressions. Correctness or safety suppressions stay actionable `MUST KILL`s. Restore deletions only with exact exceptions and scoped proof. Before accepting thin `IMPORTANT` or `do not remove` kills or keeps, trace their symbol or Call the Skill tool with `why`. If a kill is ambiguous, do not restore. If a keep is refuted or still ambiguous, delete it. Revert and rerun one rejected report with the failure named. Reject a second, report it open.
 +3. Fix trivial accepted flags directly by deleting a dead path, dropping a parameter, or using the real API. If any fix needs a shape, Call the Skill tool with `architect`. Apply it once to the accepted set and surrounding code. Stop at the sketch. Architect shapes. Step 4 implements.
  4. Implement the smallest root-cause fix in scope. Remove every named workaround. If the root cause is out of scope, land the smallest in-scope fix and report the rest open. The **principle-fix-root-causes** and **principle-redesign-from-first-principles** skills guide intent only. Neither authorizes widening the fence nor fixing instances outside it. Never bolt on symptom guards.
+--- upstream/skills/no-prose/SKILL.md
++++ dstack/skills/no-prose/SKILL.md
+@@
+ 
+-List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/**`, `.cursor/skills/**`, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
++List every unstructured agent-facing file in scope, including `AGENTS.md`, `CLAUDE.md`, host rules and skills directories, and architecture or spec docs. For multi-file audits, record each file's byte size and total bytes before and after edits. Classify each individual claim, not just whole files, into restates code or types, mechanically enforceable, or irreducible judgment call.
+ 
+@@
+ 
+-Apply the **principle-encode-lessons-in-structure** skill before ablating any prose.
++Apply **principle-encode-lessons-in-structure** before ablating any prose.
+ 
+@@
+ ## 3. Run a blinded ablation eval on surviving prose
+-
+-Follow the [Eval playbook](../dstack-mode/playbooks/eval.md) of the **dstack-mode** skill for blinding and grading hygiene whenever surviving prose remains to justify.
+ 
 --- upstream/skills/principle-explain-the-number/SKILL.md
 +++ dstack/skills/principle-explain-the-number/SKILL.md
 @@
@@ -1271,8 +1294,10 @@
 +++ dstack/skills/statechart/SKILL.md
 @@
  
--The first run installs TLC and Java with mise and needs the network.
-+The first run installs TLC and Java with mise and needs the network. Or set `TLA2TOOLS` to a `tla2tools.jar` and `JAVA` to a Java 11 or later binary. The command, TypeScript sources, and tests live under `scripts/`, including `scripts/backends/`, `scripts/frontends/`, `scripts/passes/`, `scripts/test/`, `scripts/package.json`, and `scripts/tsconfig.json`.
+-The first TLA+ run installs TLC and Java with mise and needs network access. `--tactics` applies only to `.lean` files and exits 2 on `.tla` inputs.
++The first TLA+ run installs TLC and Java with mise and needs network access. Or set `TLA2TOOLS` to a `tla2tools.jar` and `JAVA` to a Java 11 or later binary. `--tactics` applies only to `.lean` files and exits 2 on `.tla` inputs.
++
++The command, TypeScript sources, and tests live under `scripts/`, including `scripts/backends/`, `scripts/frontends/`, `scripts/passes/`, `scripts/lean/`, `scripts/test/`, `scripts/package.json`, and `scripts/tsconfig.json`.
  
 --- upstream/skills/statechart/scripts/package.json
 +++ dstack/skills/statechart/scripts/package.json
