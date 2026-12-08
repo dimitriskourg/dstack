@@ -18,6 +18,7 @@ SPEC.loader.exec_module(SYNC)
 
 BODY = "".join("Line {}.\n".format(number) for number in range(1, 11))
 HOW = "---\nname: how\ndescription: Explain code.\ndisable-model-invocation: true\n---\n\n" + BODY
+SCRIPT_TEXT = "// fixture path: /repos/plugins/pstack/skills/how\nexport const x = 1;\n"
 MODE = "---\nname: poteto-mode\ndescription: The poteto agent style.\n---\n\nRead the poteto-mode playbooks.\n\n" + BODY
 SYNC_DOC = """# pstack sync
 
@@ -68,6 +69,7 @@ class PstackSyncTests(unittest.TestCase):
             "pstack/skills/figure-it-out/SKILL.md": "---\nname: figure-it-out\ndescription: x\n---\n\n" + BODY,
             "pstack/skills/setup-pstack/SKILL.md": "---\nname: setup-pstack\ndescription: x\n---\n\n" + BODY,
             "pstack/skills/poteto-help/SKILL.md": "---\nname: poteto-help\ndescription: Help.\n---\n\nHelp.\n",
+            "pstack/skills/how/scripts/run.ts": SCRIPT_TEXT,
             "pstack/docs/guide/01-setup.md": "# Setup\n\n" + BODY,
             "pstack/docs/guide/02-poteto-mode.md": "# Mode\n\n" + BODY,
         })
@@ -80,6 +82,7 @@ class PstackSyncTests(unittest.TestCase):
                 "Line 2.", "Line 2, edited by dstack."),
             "skills/dstack-mode/SKILL.md": SYNC.rewrite_names(MODE),
             "skills/dstack-mode/playbooks/bug-fix.md": "# Bug fix\n\n" + BODY,
+            "skills/how/scripts/run.ts": SCRIPT_TEXT,
             "skills/setup-dstack/SKILL.md": "---\nname: setup-dstack\ndescription: x\n---\n\nOwn text.\n",
             "skills/dstack-help/SKILL.md": "---\nname: dstack-help\ndescription: Help.\n---\n\nHelp.\n",
             "skills/dstack-help/references/guide/01-setup.md": "# Setup\n\n" + BODY,
@@ -414,19 +417,91 @@ class PstackSyncTests(unittest.TestCase):
         self.assertIn("skills/how/SKILL.md", unexplained)
         self.assertEqual(1, self.main("--drift"))
 
-    def test_drift_passes_when_the_difference_is_listed(self):
+    def list_how(self):
         sync_text = self.read("PSTACK_SYNC.md")
         (self.dstack / "PSTACK_SYNC.md").write_text(
-            sync_text.replace(
-                "## Allowed drift\n",
-                "## Allowed drift\n\n- `skills/how/SKILL.md`\n",
-            ),
+            sync_text.replace("## Allowed drift\n", "## Allowed drift\n\n- `skills/how/SKILL.md`\n"),
             encoding="utf-8",
         )
+
+    def write(self, path, text):
+        (self.dstack / path).write_text(text, encoding="utf-8")
+
+    def unexplained(self, report):
+        return dict(report.unexplained)
+
+    def test_listed_difference_needs_an_approved_overlay(self):
+        self.list_how()
         report = self.run_drift()
-        self.assertEqual([], report.unexplained)
+        self.assertIn("no approved overlay", self.unexplained(report)["skills/how/SKILL.md"])
+        self.assertEqual(1, self.main("--drift"))
+
+    def test_drift_passes_when_the_listed_difference_matches_its_overlay(self):
+        self.list_how()
+        self.assertEqual(0, self.main("--accept-drift"))
+        self.assertIn("+Line 2, edited by dstack.", self.read(SYNC.OVERLAY_FILE))
+        report = self.run_drift()
+        self.assertEqual([], report.unexplained, report.render())
         self.assertIn("skills/how/SKILL.md", [path for path, _ in report.listed])
         self.assertEqual(0, self.main("--drift"))
+
+    def test_listed_file_fails_when_it_drifts_past_its_overlay(self):
+        self.list_how()
+        self.main("--accept-drift")
+        self.write("skills/how/SKILL.md", self.read("skills/how/SKILL.md").replace("Line 7.", "Line 7, unreviewed."))
+        report = self.run_drift()
+        self.assertIn("differs from its approved overlay", self.unexplained(report)["skills/how/SKILL.md"])
+        self.assertIn("++Line 7, unreviewed.", report.diffs["skills/how/SKILL.md"])
+        self.assertEqual(1, self.main("--drift"))
+
+    def move_pin_with_a_line_above_the_overlay(self):
+        target = self.upstream_change({"pstack/skills/how/SKILL.md": HOW.replace("Line 1.", "Line 0.\nLine 1.")})
+        self.write("skills/how/SKILL.md", self.read("skills/how/SKILL.md").replace("Line 1.", "Line 0.\nLine 1."))
+        self.write("PSTACK_SYNC.md", self.read("PSTACK_SYNC.md").replace(self.pinned, target))
+
+    def test_overlay_that_only_moves_still_matches(self):
+        self.list_how()
+        self.main("--accept-drift")
+        self.assertNotRegex(self.read(SYNC.OVERLAY_FILE), r"@@ -\d")
+        self.move_pin_with_a_line_above_the_overlay()
+        report = self.run_drift()
+        self.assertEqual([], report.unexplained, report.render())
+        self.assertEqual(0, self.main("--drift"))
+
+    def test_moved_overlay_still_fails_when_its_edit_changes(self):
+        self.list_how()
+        self.main("--accept-drift")
+        self.move_pin_with_a_line_above_the_overlay()
+        self.write("skills/how/SKILL.md", self.read("skills/how/SKILL.md").replace("edited by dstack", "edited again"))
+        report = self.run_drift()
+        self.assertIn("differs from its approved overlay", self.unexplained(report)["skills/how/SKILL.md"])
+        self.assertIn("++Line 2, edited again.", report.diffs["skills/how/SKILL.md"])
+
+    def test_overlay_is_stale_when_the_file_matches_upstream_again(self):
+        self.list_how()
+        self.main("--accept-drift")
+        self.write("skills/how/SKILL.md", SYNC.strip_cursor_frontmatter(HOW))
+        report = self.run_drift()
+        self.assertIn("matches upstream but has an approved overlay", self.unexplained(report)["skills/how/SKILL.md"])
+        self.assertEqual(0, self.main("--accept-drift"))
+        self.assertNotIn("skills/how/SKILL.md", SYNC.read_overlays(self.dstack))
+
+    def test_accept_drift_never_approves_an_unlisted_difference(self):
+        self.assertEqual(1, self.main("--accept-drift"))
+        self.assertNotIn("skills/how/SKILL.md", SYNC.read_overlays(self.dstack))
+        self.assertEqual(1, self.main("--drift"))
+
+    def test_scripts_compare_byte_for_byte_with_raw_upstream(self):
+        self.list_how()
+        self.main("--accept-drift")
+        self.assertNotIn("skills/how/scripts/run.ts", self.unexplained(self.run_drift()))
+        self.write("skills/how/scripts/run.ts", SCRIPT_TEXT.replace("x = 1", "x = 2"))
+        report = self.run_drift()
+        self.assertIn("is not listed", self.unexplained(report)["skills/how/scripts/run.ts"])
+
+    def test_overlay_file_round_trips_blank_context_lines(self):
+        overlays = {"skills/a.md": "@@ -1,3 +1,3 @@\n \n-old\n+new", "skills/b.md": "@@ -1 +1 @@\n-x\n+y"}
+        self.assertEqual(overlays, SYNC.parse_overlays(SYNC.render_overlays(overlays)))
 
     def test_drift_maps_guide_pages(self):
         (self.dstack / "skills/dstack-help/references/guide/01-setup.md").write_text(
